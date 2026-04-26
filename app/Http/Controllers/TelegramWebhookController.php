@@ -13,8 +13,14 @@ class TelegramWebhookController extends Controller
 
     public function handle(Request $request)
     {
+        // Validasi secret token agar hanya Telegram yang bisa akses endpoint ini
+        $secret = config('telegram.webhook_secret');
+        if ($secret && $request->header('X-Telegram-Bot-Api-Secret-Token') !== $secret) {
+            return response()->json(['ok' => false], 403);
+        }
+
         $data = $request->all();
-        Log::info('Telegram webhook received', $data);
+        Log::info('Telegram webhook received', ['chat_id' => $data['message']['chat']['id'] ?? null]);
 
         $message = $data['message'] ?? $data['edited_message'] ?? null;
         if (!$message) {

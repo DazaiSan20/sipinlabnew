@@ -2,401 +2,409 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Form Booking Dikonfirmasi - {{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</title>
+    <title>Form Booking - {{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</title>
     <style>
         @page {
             size: A4 portrait;
-            margin: 12mm;
+            margin: 18mm 18mm 15mm 18mm;
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: "Times New Roman", Times, serif;
-            font-size: 10pt;
-            line-height: 1.2;
+            font-size: 10.5pt;
             color: #000;
+            line-height: 1.4;
         }
 
-        .header-box {
-            border: 1px solid #000;
-            padding: 4px;
-            margin-bottom: 6px;
-        }
-
-        .header-content {
-            display: flex;
-            align-items: center;
-        }
-
-        .header-left {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            border-right: 1px solid #000;
-            padding-right: 6px;
-        }
-
-        .logo-circle {
-            width: 32px;
-            height: 32px;
-            border: 1px solid #000;
-            border-radius: 50%;
-            margin-right: 6px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-        }
-
-        .header-text h3 {
-            font-size: 9pt;
-            margin: 1px 0;
-            font-weight: bold;
-            line-height: 1.1;
-        }
-
-        .header-text p {
-            font-size: 7pt;
-            margin: 1px 0;
-        }
-
-        .header-right {
-            width: 180px;
-            padding-left: 6px;
-            font-size: 7pt;
-        }
-
-        .header-right table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .header-right td {
-            padding: 1px 0;
-            vertical-align: top;
-        }
-
-        .header-right .label {
+        /* ── KOP SURAT ─────────────────────────────── */
+        .kop-table { width: 100%; border-collapse: collapse; }
+        .kop-logo-cell {
             width: 70px;
-            font-weight: bold;
-        }
-
-        .header-bottom {
-            border-top: 1px solid #000;
-            margin-top: 3px;
-            padding-top: 2px;
-            font-size: 7pt;
             text-align: center;
+            vertical-align: middle;
         }
-
-        .form-title {
+        .kop-logo-cell img { width: 60px; height: 60px; }
+        .kop-info-cell {
             text-align: center;
+            vertical-align: middle;
+            padding: 0 6px;
+        }
+        .kop-inst  { font-size: 14pt; font-weight: bold; text-transform: uppercase; }
+        .kop-dept  { font-size: 12pt; font-weight: bold; text-transform: uppercase; }
+        .kop-prodi { font-size: 10pt; }
+        .kop-addr  { font-size: 8pt; margin-top: 2px; }
+
+        .kop-line-thick { border-top: 3px solid #000; margin-top: 5px; }
+        .kop-line-thin  { border-top: 1px solid #000; margin-top: 2px; margin-bottom: 10px; }
+
+        /* ── JUDUL ─────────────────────────────────── */
+        .form-title-box { text-align: center; margin: 6px 0 10px 0; }
+        .form-title-box h2 {
+            font-size: 12pt;
             font-weight: bold;
-            font-size: 11pt;
-            margin: 6px 0 8px 0;
+            text-transform: uppercase;
             text-decoration: underline;
         }
+        .form-nomor { font-size: 8.5pt; margin-top: 2px; }
 
-        .status-confirmed {
-            text-align: center;
-            background: #dcfce7;
-            border: 2px solid #166534;
-            color: #166534;
-            padding: 8px;
-            margin-bottom: 8px;
-            font-weight: bold;
-            font-size: 12pt;
-        }
-
-        .info-section {
-            margin-bottom: 6px;
-        }
-
-        .info-section h3 {
-            background: #eff6ff;
-            padding: 4px 8px;
-            font-size: 10pt;
-            font-weight: bold;
-            margin-bottom: 4px;
-            border-left: 3px solid #2563eb;
-        }
-
+        /* ── INFO TABLE ────────────────────────────── */
         .info-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 9pt;
+            margin-bottom: 8px;
+            font-size: 9.5pt;
         }
-
-        .info-table tr {
-            border-bottom: 1px solid #e5e7eb;
-        }
-
         .info-table td {
-            padding: 3px 6px;
+            padding: 2.5px 4px;
+            vertical-align: top;
+        }
+        .info-table td.lbl { width: 36%; }
+        .info-table td.sep { width: 3%; }
+
+        /* ── SECTION TITLE ─────────────────────────── */
+        .section-title {
+            font-size: 10pt;
+            font-weight: bold;
+            text-decoration: underline;
+            margin: 8px 0 3px 0;
+        }
+
+        /* ── ANGGOTA TABLE ─────────────────────────── */
+        .anggota-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 8px;
+            font-size: 9.5pt;
+        }
+        .anggota-table th, .anggota-table td {
+            border: 1px solid #000;
+            padding: 2px 5px;
+        }
+        .anggota-table th { font-weight: bold; text-align: center; }
+
+        /* ── SIGNATURE ─────────────────────────────── */
+        .sig-section { margin-top: 14px; }
+
+        .sig-table-top {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .sig-table-top td {
+            width: 50%;
+            text-align: center;
+            padding: 4px 8px 6px 8px;
             vertical-align: top;
         }
 
-        .info-table td:first-child {
-            width: 35%;
+        .sig-kalab-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+        }
+        .sig-kalab-table td { border: none; text-align: center; }
+
+        .sig-role {
+            font-size: 9.5pt;
             font-weight: bold;
-            color: #555;
-        }
-
-        .signatures {
-            margin-top: 10px;
-        }
-
-        .sig-row {
-            margin-bottom: 8px;
-            page-break-inside: avoid;
-        }
-
-        .sig-row::after {
-            content: "";
-            display: block;
-            clear: both;
-        }
-
-        .sig-box {
-            float: left;
-            width: 48%;
-            text-align: center;
-        }
-
-        .sig-box.right {
-            float: right;
-        }
-
-        .sig-title {
-            min-height: 30px;
             margin-bottom: 2px;
-            font-size: 9pt;
         }
-
-        .sig-line {
-            border-bottom: 1px solid #000;
-            width: 140px;
-            margin: 25px auto 2px auto;
-            height: 12px;
+        .sig-date {
+            font-size: 8.5pt;
+            margin-bottom: 4px;
+            min-height: 13px;
         }
-
-        .sig-name {
-            font-size: 8pt;
-            margin-top: 2px;
-        }
-
-        .kalab-name {
-            font-weight: bold;
-            text-decoration: underline;
-            margin-top: 20px;
-            font-size: 8pt;
-        }
-
-        .no-print {
+        .stamp-area {
+            height: 50px;
             text-align: center;
-            margin-top: 15px;
-            padding: 10px;
-            background: #f3f4f6;
-            border-radius: 5px;
+            padding-top: 4px;
         }
-
-        .no-print button {
-            padding: 8px 25px;
-            margin: 0 5px;
-            border: none;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
+        .stamp-approved {
+            display: inline-block;
+            border: 2px solid #000;
+            font-weight: bold;
+            font-size: 9pt;
+            padding: 5px 14px;
+            letter-spacing: 1.5px;
+            transform: rotate(-12deg);
         }
-
-        .btn-print {
-            background: #2563eb;
-            color: white;
+        .stamp-empty {
+            display: inline-block;
+            height: 40px;
         }
-
-        .btn-close {
-            background: #6b7280;
-            color: white;
+        .sig-name-line {
+            border-top: 1px solid #000;
+            margin: 4px auto 2px auto;
+            width: 80%;
+            padding-top: 3px;
+            font-size: 9pt;
+            font-weight: bold;
+            min-height: 16px;
         }
+        .sig-nip { font-size: 8pt; }
 
-        @media print {
-            .no-print {
-                display: none;
-            }
+        /* ── FOOTER ────────────────────────────────── */
+        .footer {
+            margin-top: 10px;
+            border-top: 1px solid #000;
+            padding-top: 4px;
+            text-align: center;
+            font-size: 8pt;
         }
     </style>
 </head>
 <body>
-    <!-- Header -->
-    <div class="header-box">
-        <div class="header-content">
-            <div class="header-left">
-                <div class="logo-circle">🎓</div>
-                <div class="header-text">
-                    <h3>POLITEKNIK NEGERI JEMBER</h3>
-                    <h3>JURUSAN TEKNOLOGI INFORMASI</h3>
-                    <p>Program Studi Teknik Informatika (Kampus Kali, Nganjuk)</p>
-                </div>
-            </div>
-            <div class="header-right">
-                <table>
-                    <tr>
-                        <td class="label">No. Dokumen</td>
-                        <td>: FORM-LAB-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">Terbitan</td>
-                        <td>: Program Studi Teknik Informatika PSDMU Kab. Nganjuk</td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-        <div class="header-bottom">
-            Program Studi Teknik Informatika PSDMU Kab. Nganjuk
-        </div>
-    </div>
+@php
+    $logoPath = public_path('img/polije.png');
+    $logoSrc  = file_exists($logoPath)
+        ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
+        : '';
 
-    <!-- Status -->
-    <div class="status-confirmed">
-        ✅ BOOKING DIKONFIRMASI
-    </div>
+    $dosenApprover   = $booking->approvedByDosen;
+    $teknisiApprover = $booking->approvedByTeknisi;
+    $kalabApprover   = $booking->approvedByKalab;
+@endphp
 
-    <!-- Title -->
-    <div class="form-title">FORM PEMINJAMAN RUANG LABORATORIUM</div>
+<!-- ══════ KOP SURAT ══════ -->
+<table class="kop-table">
+    <tr>
+        <td class="kop-logo-cell">
+            @if($logoSrc)
+                <img src="{{ $logoSrc }}" alt="Logo Polije">
+            @endif
+        </td>
+        <td class="kop-info-cell">
+            <div class="kop-inst">Politeknik Negeri Jember</div>
+            <div class="kop-dept">Jurusan Teknologi Informasi</div>
+            <div class="kop-prodi">Program Studi Teknik Informatika</div>
+            <div class="kop-addr">Kampus Nganjuk — Kabupaten Nganjuk, Jawa Timur</div>
+        </td>
+    </tr>
+</table>
+<div class="kop-line-thick"></div>
+<div class="kop-line-thin"></div>
 
-    <!-- Info Sections -->
-    <div class="info-section">
-        <h3>📋 Informasi Booking</h3>
-        <table class="info-table">
-            <tr>
-                <td>Nomor Booking</td>
-                <td>: <strong>#{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</strong></td>
-            </tr>
-            <tr>
-                <td>Tanggal Pengajuan</td>
-                <td>: {{ $booking->created_at->locale('id')->isoFormat('DD MMMM YYYY HH:mm') }}</td>
-            </tr>
-            <tr>
-                <td>Tanggal Konfirmasi</td>
-                <td>: {{ $approvalDate->locale('id')->isoFormat('DD MMMM YYYY HH:mm') }}</td>
-            </tr>
-        </table>
-    </div>
+<!-- ══════ JUDUL ══════ -->
+<div class="form-title-box">
+    <h2>Formulir Peminjaman Ruang Laboratorium</h2>
+    <div class="form-nomor">No. Dokumen: FORM-LAB-{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</div>
+</div>
 
-    <div class="info-section">
-        <h3>👤 Informasi Pemohon</h3>
-        <table class="info-table">
-            <tr>
-                <td>Nama</td>
-                <td>: <strong>{{ $booking->user->name }}</strong></td>
-            </tr>
-            <tr>
-                <td>NIM / NIP</td>
-                <td>: {{ $booking->user->nim ?? $booking->user->nip ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>Role</td>
-                <td>: {{ ucfirst($booking->user->role) }}</td>
-            </tr>
-            <tr>
-                <td>Program Studi</td>
-                <td>: {{ $booking->prodi ?? 'Teknik Informatika' }}</td>
-            </tr>
-            <tr>
-                <td>Golongan</td>
-                <td>: {{ $booking->golongan ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>Email</td>
-                <td>: {{ $booking->user->email }}</td>
-            </tr>
-            <tr>
-                <td>Telepon</td>
-                <td>: {{ $booking->phone ?? $booking->user->phone ?? '-' }}</td>
-            </tr>
-        </table>
-    </div>
+<!-- ══════ A. INFORMASI BOOKING ══════ -->
+<div class="section-title">A. Informasi Booking</div>
+<table class="info-table">
+    <tr>
+        <td class="lbl">Nomor Booking</td>
+        <td class="sep">:</td>
+        <td><strong>#{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}</strong></td>
+    </tr>
+    <tr>
+        <td class="lbl">Tanggal Pengajuan</td>
+        <td class="sep">:</td>
+        <td>{{ \Carbon\Carbon::parse($booking->created_at)->isoFormat('D MMMM YYYY, HH:mm') }} WIB</td>
+    </tr>
+    <tr>
+        <td class="lbl">Tanggal Konfirmasi</td>
+        <td class="sep">:</td>
+        <td>{{ \Carbon\Carbon::parse($approvalDate)->isoFormat('D MMMM YYYY, HH:mm') }} WIB</td>
+    </tr>
+</table>
 
-    <div class="info-section">
-        <h3>🏢 Informasi Peminjaman</h3>
-        <table class="info-table">
-            <tr>
-                <td>Laboratorium</td>
-                <td>: <strong>{{ $booking->lab_name }}</strong></td>
-            </tr>
-            <tr>
-                <td>Tanggal</td>
-                <td>: {{ \Carbon\Carbon::parse($booking->booking_date)->locale('id')->isoFormat('DD MMMM YYYY') }}</td>
-            </tr>
-            <tr>
-                <td>Sesi</td>
-                <td>: {{ $booking->session ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>Waktu</td>
-                <td>: {{ $booking->start_time }} - {{ $booking->end_time }}</td>
-            </tr>
-            <tr>
-                <td>Durasi</td>
-                <td>: {{ $booking->duration_days }} Hari</td>
-            </tr>
-        </table>
-    </div>
+<!-- ══════ B. DATA PEMOHON ══════ -->
+<div class="section-title">B. Data Pemohon</div>
+<table class="info-table">
+    <tr>
+        <td class="lbl">Nama Lengkap</td>
+        <td class="sep">:</td>
+        <td><strong>{{ $booking->user->name }}</strong></td>
+    </tr>
+    <tr>
+        <td class="lbl">{{ ($booking->user->role ?? '') === 'mahasiswa' ? 'NIM' : 'NIP' }}</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->user->nim ?? $booking->user->nip ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="lbl">Program Studi</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->prodi ?? 'Teknik Informatika' }}</td>
+    </tr>
+    @if($booking->golongan)
+    <tr>
+        <td class="lbl">Golongan / Kelas</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->golongan }}</td>
+    </tr>
+    @endif
+    <tr>
+        <td class="lbl">Email</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->user->email }}</td>
+    </tr>
+    <tr>
+        <td class="lbl">No. Telepon</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->phone ?? $booking->user->phone ?? '-' }}</td>
+    </tr>
+    @if($booking->supervisor_id && $booking->supervisor)
+    <tr>
+        <td class="lbl">Dosen Pembimbing</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->supervisor->name }}</td>
+    </tr>
+    @endif
+</table>
 
-    <div class="info-section">
-        <h3>📚 Informasi Kegiatan</h3>
-        <table class="info-table">
-            <tr>
-                <td>Jenis Kegiatan</td>
-                <td>: <strong>{{ $booking->activity }}</strong></td>
-            </tr>
-            <tr>
-                <td>Keperluan</td>
-                <td>: {{ $booking->purpose ?? '-' }}</td>
-            </tr>
-        </table>
-    </div>
+<!-- ══════ C. DATA PEMINJAMAN ══════ -->
+<div class="section-title">C. Data Peminjaman</div>
+<table class="info-table">
+    <tr>
+        <td class="lbl">Laboratorium</td>
+        <td class="sep">:</td>
+        <td><strong>{{ $booking->lab_name }}</strong></td>
+    </tr>
+    <tr>
+        <td class="lbl">Tanggal Mulai</td>
+        <td class="sep">:</td>
+        <td>{{ \Carbon\Carbon::parse($booking->start_date ?? $booking->booking_date)->isoFormat('D MMMM YYYY') }}</td>
+    </tr>
+    <tr>
+        <td class="lbl">Tanggal Selesai</td>
+        <td class="sep">:</td>
+        <td>{{ \Carbon\Carbon::parse($booking->end_date ?? $booking->booking_date)->isoFormat('D MMMM YYYY') }}</td>
+    </tr>
+    <tr>
+        <td class="lbl">Sesi</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->session ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="lbl">Waktu</td>
+        <td class="sep">:</td>
+        <td>{{ substr($booking->start_time,0,5) }} – {{ substr($booking->end_time,0,5) }} WIB</td>
+    </tr>
+    <tr>
+        <td class="lbl">Durasi</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->duration_days ?? 1 }} Hari</td>
+    </tr>
+    <tr>
+        <td class="lbl">Jenis Kegiatan</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->activity ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="lbl">Keperluan</td>
+        <td class="sep">:</td>
+        <td>{{ $booking->purpose ?? '-' }}</td>
+    </tr>
+</table>
 
-    <!-- Signatures -->
-    <div class="signatures">
-        <div class="sig-row clearfix">
-            <div class="sig-box">
-                <div class="sig-title">Teknisi Laboratorium</div>
-                <div class="sig-line"></div>
-                <div class="sig-name">
-                    @if($booking->approvedByTeknisi)
-                        {{ $booking->approvedByTeknisi->name }}
+@if($booking->is_group && !empty($booking->members) && is_array($booking->members))
+<!-- ══════ D. ANGGOTA KELOMPOK ══════ -->
+<div class="section-title">D. Anggota Kelompok</div>
+<table class="anggota-table">
+    <tr>
+        <th style="width:8%;">No</th>
+        <th style="width:46%;">Nama</th>
+        <th style="width:46%;">NIM</th>
+    </tr>
+    @foreach($booking->members as $i => $memberId)
+        @php $m = \App\Models\User::find($memberId); @endphp
+        @if($m)
+        <tr>
+            <td style="text-align:center;">{{ $i + 1 }}</td>
+            <td>{{ $m->name }}</td>
+            <td>{{ $m->nim ?? '-' }}</td>
+        </tr>
+        @endif
+    @endforeach
+</table>
+@endif
+
+<!-- ══════ TANDA TANGAN ══════ -->
+@php $sigLetter = $booking->is_group ? 'E' : 'D'; @endphp
+<div class="sig-section">
+    <div class="section-title">{{ $sigLetter }}. Persetujuan &amp; Tanda Tangan</div>
+
+    {{-- Baris atas: Dosen | Teknisi --}}
+    <table class="sig-table-top">
+        <tr>
+            {{-- DOSEN --}}
+            <td>
+                <div class="sig-role">Dosen / Pengaju</div>
+                <div class="sig-date">
+                    @if($booking->approved_at_dosen)
+                        Nganjuk, {{ \Carbon\Carbon::parse($booking->approved_at_dosen)->isoFormat('D MMMM YYYY') }}
+                    @else
+                        &nbsp;
                     @endif
                 </div>
-                <div class="sig-name">
-                    NIP. {{ $booking->approvedByTeknisi->nip ?? '........................' }}
-                </div>
-            </div>
-            <div class="sig-box right">
-                <div class="sig-title">Ketua Laboratorium</div>
-                <div class="sig-line"></div>
-                <div class="sig-name">
-                    @if($booking->approvedByKalab)
-                        {{ $booking->approvedByKalab->name }}
+                <div class="stamp-area">
+                    @if($dosenApprover)
+                        <div class="stamp-approved">DISETUJUI</div>
+                    @else
+                        <div class="stamp-empty"></div>
                     @endif
                 </div>
-                <div class="sig-name">
-                    NIP. {{ $booking->approvedByKalab->nip ?? '........................' }}
-                </div>
-            </div>
-        </div>
-    </div>
+                <div class="sig-name-line">{{ $dosenApprover ? $dosenApprover->name : '&nbsp;' }}</div>
+                <div class="sig-nip">NIP. {{ $dosenApprover ? ($dosenApprover->nip ?? '-') : '.................................' }}</div>
+            </td>
 
-    <!-- Print Button -->
-    <div class="no-print">
-        <button onclick="window.print()" class="btn-print">🖨️ Cetak Formulir</button>
-        <button onclick="window.close()" class="btn-close">✕ Tutup</button>
-    </div>
+            {{-- TEKNISI --}}
+            <td>
+                <div class="sig-role">Teknisi Laboratorium</div>
+                <div class="sig-date">
+                    @if($booking->approved_at_teknisi)
+                        Nganjuk, {{ \Carbon\Carbon::parse($booking->approved_at_teknisi)->isoFormat('D MMMM YYYY') }}
+                    @else
+                        &nbsp;
+                    @endif
+                </div>
+                <div class="stamp-area">
+                    @if($teknisiApprover)
+                        <div class="stamp-approved">DISETUJUI</div>
+                    @else
+                        <div class="stamp-empty"></div>
+                    @endif
+                </div>
+                <div class="sig-name-line">{{ $teknisiApprover ? $teknisiApprover->name : '&nbsp;' }}</div>
+                <div class="sig-nip">NIP. {{ $teknisiApprover ? ($teknisiApprover->nip ?? '-') : '.................................' }}</div>
+            </td>
+        </tr>
+    </table>
+
+    {{-- Baris bawah: Ka Lab di tengah --}}
+    <table class="sig-kalab-table">
+        <tr>
+            <td style="width:27%;"></td>
+            <td style="width:46%;text-align:center;padding:4px 8px 6px 8px;vertical-align:top;">
+                <div class="sig-role">Ketua Laboratorium</div>
+                <div class="sig-date">
+                    @if($booking->approved_at_kalab)
+                        Nganjuk, {{ \Carbon\Carbon::parse($booking->approved_at_kalab)->isoFormat('D MMMM YYYY') }}
+                    @else
+                        &nbsp;
+                    @endif
+                </div>
+                <div class="stamp-area">
+                    @if($kalabApprover)
+                        <div class="stamp-approved">DISETUJUI</div>
+                    @else
+                        <div class="stamp-empty"></div>
+                    @endif
+                </div>
+                <div class="sig-name-line">{{ $kalabApprover ? $kalabApprover->name : '&nbsp;' }}</div>
+                <div class="sig-nip">NIP. {{ $kalabApprover ? ($kalabApprover->nip ?? '-') : '.................................' }}</div>
+            </td>
+            <td style="width:27%;"></td>
+        </tr>
+    </table>
+</div>
+
+<!-- ══════ FOOTER ══════ -->
+<div class="footer">
+    Dicetak melalui SiPinLab &mdash; Sistem Informasi Peminjaman Laboratorium &nbsp;|&nbsp; Politeknik Negeri Jember {{ date('Y') }}
+</div>
+
 </body>
 </html>

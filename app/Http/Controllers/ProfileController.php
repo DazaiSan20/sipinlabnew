@@ -45,6 +45,7 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20'],
             'bio' => ['nullable', 'string', 'max:500'],
+            'telegram_action' => ['nullable', 'string', 'in:unlink'],
 
             // Password validation (hanya jika user ingin mengubah)
             'current_password' => ['nullable', 'required_with:password', 'current_password'],
@@ -68,6 +69,11 @@ class ProfileController extends Controller
             $updateData['bio'] = $validated['bio'];
         }
 
+        // Handle unlink Telegram
+        if (($validated['telegram_action'] ?? '') === 'unlink') {
+            $updateData['telegram_chat_id'] = null;
+        }
+
         // ✅ Update profil
         $user->update($updateData);
 
@@ -78,9 +84,13 @@ class ProfileController extends Controller
             ]);
         }
 
+        $successMsg = isset($validated['telegram_action']) && $validated['telegram_action'] === 'unlink'
+            ? '✅ Akun Telegram berhasil diputuskan.'
+            : '✅ Profil berhasil diperbarui!';
+
         // ✅ Redirect dengan success message
         return redirect()->route('profile.show')
-            ->with('success', '✅ Profil berhasil diperbarui!');
+            ->with('success', $successMsg);
     }
 
     /**

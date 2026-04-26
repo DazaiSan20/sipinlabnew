@@ -46,6 +46,90 @@ class TelegramService
         }
     }
 
+    // =========================================================
+    // 📥 PENGAJUAN BARU → ke Dosen
+    // =========================================================
+    public function notifyDosenNewBooking(string $chatId, $booking): bool
+    {
+        $peminjam = $booking->user;
+        $message = "📋 <b>PENGAJUAN PEMINJAMAN LAB BARU</b>\n\n"
+            . "Peminjam: <b>{$peminjam->name}</b>\n"
+            . "Lab: <b>{$booking->lab_name}</b>\n"
+            . "Tanggal: {$booking->booking_date}\n"
+            . "Waktu: {$booking->start_time} - {$booking->end_time}\n"
+            . "Aktivitas: {$booking->activity}\n\n"
+            . "Silakan buka aplikasi SipinLab untuk menyetujui atau menolak.";
+
+        return $this->sendMessage($chatId, $message);
+    }
+
+    // =========================================================
+    // ✅ DISETUJUI DOSEN → ke Teknisi
+    // =========================================================
+    public function notifyTeknisiBookingApproved(string $chatId, $booking): bool
+    {
+        $peminjam = $booking->user;
+        $message = "✅ <b>BOOKING DISETUJUI DOSEN</b>\n\n"
+            . "Peminjam: <b>{$peminjam->name}</b>\n"
+            . "Lab: <b>{$booking->lab_name}</b>\n"
+            . "Tanggal: {$booking->booking_date}\n"
+            . "Waktu: {$booking->start_time} - {$booking->end_time}\n"
+            . "Aktivitas: {$booking->activity}\n\n"
+            . "Mohon segera periksa dan setujui di aplikasi SipinLab.";
+
+        return $this->sendMessage($chatId, $message);
+    }
+
+    // =========================================================
+    // ✅ DISETUJUI TEKNISI → ke Ka Lab
+    // =========================================================
+    public function notifyKalabBookingApproved(string $chatId, $booking): bool
+    {
+        $peminjam = $booking->user;
+        $message = "✅ <b>BOOKING DISETUJUI TEKNISI</b>\n\n"
+            . "Peminjam: <b>{$peminjam->name}</b>\n"
+            . "Lab: <b>{$booking->lab_name}</b>\n"
+            . "Tanggal: {$booking->booking_date}\n"
+            . "Waktu: {$booking->start_time} - {$booking->end_time}\n"
+            . "Aktivitas: {$booking->activity}\n\n"
+            . "Mohon lakukan konfirmasi final di aplikasi SipinLab.";
+
+        return $this->sendMessage($chatId, $message);
+    }
+
+    // =========================================================
+    // 🎉 DIKONFIRMASI SEMUA → ke Peminjam
+    // =========================================================
+    public function notifyPeminjamConfirmed(string $chatId, $booking): bool
+    {
+        $message = "🎉 <b>BOOKING LAB DIKONFIRMASI!</b>\n\n"
+            . "Lab: <b>{$booking->lab_name}</b>\n"
+            . "Tanggal: {$booking->booking_date}\n"
+            . "Waktu: {$booking->start_time} - {$booking->end_time}\n"
+            . "Aktivitas: {$booking->activity}\n\n"
+            . "Booking Anda telah disetujui semua pihak. Silakan gunakan lab sesuai jadwal.";
+
+        return $this->sendMessage($chatId, $message);
+    }
+
+    // =========================================================
+    // ❌ DITOLAK → ke Peminjam
+    // =========================================================
+    public function notifyPeminjamRejected(string $chatId, $booking, string $reason): bool
+    {
+        $message = "❌ <b>BOOKING LAB DITOLAK</b>\n\n"
+            . "Lab: <b>{$booking->lab_name}</b>\n"
+            . "Tanggal: {$booking->booking_date}\n"
+            . "Waktu: {$booking->start_time} - {$booking->end_time}\n\n"
+            . "Alasan: <i>{$reason}</i>\n\n"
+            . "Silakan ajukan ulang dengan perbaikan.";
+
+        return $this->sendMessage($chatId, $message);
+    }
+
+    // =========================================================
+    // ⏰ REMINDER
+    // =========================================================
     public function sendReminderStart(string $chatId, $booking): bool
     {
         $message = "<b>⏰ REMINDER - Lab Akan Dimulai</b>\n\n"

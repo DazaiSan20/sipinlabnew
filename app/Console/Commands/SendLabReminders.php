@@ -24,7 +24,7 @@ class SendLabReminders extends Command
         // Reminder 15 menit sebelum mulai
         $startingBookings = Booking::where('status', 'confirmed')
             ->whereDate('booking_date', $today)
-            ->where('start_time', $target)
+            ->whereRaw("LEFT(start_time, 5) = ?", [$target])
             ->with('user')
             ->get();
 
@@ -35,7 +35,7 @@ class SendLabReminders extends Command
         // Reminder 15 menit sebelum selesai
         $endingBookings = Booking::where('status', 'confirmed')
             ->whereDate('booking_date', $today)
-            ->where('end_time', $target)
+            ->whereRaw("LEFT(end_time, 5) = ?", [$target])
             ->with('user')
             ->get();
 

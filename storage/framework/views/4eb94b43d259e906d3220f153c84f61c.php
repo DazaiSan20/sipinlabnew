@@ -126,6 +126,44 @@ endif;
 unset($__errorArgs, $__bag); ?>
                 </div>
 
+                <!-- Telegram Chat ID -->
+                <div>
+                    <label for="telegram_chat_id" class="block text-sm font-medium text-gray-700 mb-1">
+                        Telegram Chat ID
+                    </label>
+                    <?php if($user->telegram_chat_id): ?>
+                        <div class="flex gap-2">
+                            <input type="text" value="<?php echo e($user->telegram_chat_id); ?>" disabled
+                                   class="flex-1 px-3 py-2 border border-gray-200 bg-gray-50 rounded-lg text-gray-500 cursor-not-allowed font-mono text-sm">
+                            <input type="hidden" name="telegram_action" value="">
+                            <button type="button" onclick="confirmUnlinkTelegram()"
+                                    class="px-3 py-2 text-red-600 border border-red-200 rounded-lg hover:bg-red-50 text-sm font-medium transition-colors">
+                                Putuskan
+                            </button>
+                        </div>
+                        <p class="mt-1 text-xs text-green-600">✅ Telegram terhubung — notifikasi aktif</p>
+                    <?php else: ?>
+                        <div class="px-3 py-2 border border-dashed border-gray-300 rounded-lg bg-gray-50 text-sm text-gray-500">
+                            Belum terhubung
+                        </div>
+                        <p class="mt-1 text-xs text-gray-400">
+                            Kirim <code class="bg-gray-100 px-1 rounded">/daftar <?php echo e($user->email); ?></code> ke bot
+                            <a href="https://t.me/sipinlab_bot" target="_blank" class="text-blue-500 hover:underline">@sipinlab_bot</a>
+                            untuk menghubungkan otomatis.
+                        </p>
+                    <?php endif; ?>
+                    <?php $__errorArgs = ['telegram_action'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                        <p class="mt-1 text-xs text-red-500"><?php echo e($message); ?></p>
+                    <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+                </div>
+
                 <!-- Role (Read-only) -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
@@ -222,6 +260,17 @@ unset($__errorArgs, $__bag); ?>
     </div>
 
 </div>
+<?php $__env->startPush('scripts'); ?>
+<script>
+function confirmUnlinkTelegram() {
+    if (confirm('Putuskan akun Telegram? Anda tidak akan menerima notifikasi lagi sampai dihubungkan kembali.')) {
+        document.querySelector('input[name="telegram_action"]').value = 'unlink';
+        document.querySelector('form[action="<?php echo e(route('profile.update')); ?>"]').submit();
+    }
+}
+</script>
+<?php $__env->stopPush(); ?>
+
 <?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH G:\sipinlab-main\resources\views/profile/edit.blade.php ENDPATH**/ ?>

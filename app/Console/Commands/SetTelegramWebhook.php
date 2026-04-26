@@ -23,10 +23,17 @@ class SetTelegramWebhook extends Command
 
         $this->info("Mendaftarkan webhook: {$url}");
 
-        $response = Http::post("https://api.telegram.org/bot{$token}/setWebhook", [
+        $payload = [
             'url'             => $url,
             'allowed_updates' => ['message'],
-        ]);
+        ];
+
+        $secret = config('telegram.webhook_secret');
+        if ($secret) {
+            $payload['secret_token'] = $secret;
+        }
+
+        $response = Http::post("https://api.telegram.org/bot{$token}/setWebhook", $payload);
 
         $result = $response->json();
 
