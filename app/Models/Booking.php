@@ -172,9 +172,7 @@ class Booking extends Model
     // ✅ ✅ ✅ RELASI BARU: Lab (Custom karena lab_name adalah string)
     public function lab()
     {
-        // Karena lab_name adalah string, kita query manual ke model Lab
-        // Mapping: bookings.lab_name → labs.name
-        return $this->hasOne(Lab::class, 'name', 'lab_name');
+        return $this->belongsTo(Lab::class, 'lab_name', 'name');
     }
 
     public function getMembersCollectionAttribute()

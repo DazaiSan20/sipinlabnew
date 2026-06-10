@@ -162,7 +162,7 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/{lab}', [LabManagementController::class, 'destroy'])->name('destroy');
 
                 // ✅ Route untuk get lab stats (AJAX)
-                Route::get('/admin/labs/{lab}/stats', [LabManagementController::class, 'getLabStats'])->name('admin.labs.stats');
+                Route::get('/{lab}/stats', [LabManagementController::class, 'getLabStats'])->name('stats');
             });
 
             // Schedule Management

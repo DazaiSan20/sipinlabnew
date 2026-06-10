@@ -749,7 +749,7 @@ class BookingController extends Controller
 
             // ✅ SYNC ANGGOTA KELOMPOK (mahasiswa only)
             if ($isMahasiswa && !empty($validated['members'])) {
-                $booking->members()->sync($validated['members']);
+                $booking->membersList()->sync($validated['members']);
             }
 
             Log::info('Booking created', [

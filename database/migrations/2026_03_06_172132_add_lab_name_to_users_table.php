@@ -1,4 +1,4 @@
-// database/migrations/xxxx_xx_xx_add_is_active_to_users_table.php
+<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -9,16 +9,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Default true agar semua user existing tetap aktif
-            $table->boolean('is_active')->default(true)->after('role');
-            $table->timestamp('deactivated_at')->nullable()->after('is_active');
+            if (!Schema::hasColumn('users', 'lab_name')) {
+                $table->string('lab_name')->nullable()->after('role');
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['is_active', 'deactivated_at']);
+            if (Schema::hasColumn('users', 'lab_name')) {
+                $table->dropColumn('lab_name');
+            }
         });
     }
 };

@@ -17,7 +17,9 @@ class DatabaseSeeder extends Seeder
     {
         // ✅ Jalankan seeder untuk teknisi dan ketua lab
         $this->call([
+            LabSeeder::class,
             TechnicianLabSeeder::class,
+            UserSeeder::class,
         ]);
 
         // Optional: Tampilkan info setelah seeding

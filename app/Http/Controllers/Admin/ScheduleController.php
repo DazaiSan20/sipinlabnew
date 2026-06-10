@@ -41,13 +41,13 @@ class ScheduleController extends Controller
         $query = Booking::with(['user', 'supervisor']);
 
         // ✅ Scope data untuk Kalab & Teknisi: hanya booking lab yang ditugaskan
-        if (($user->role === 'kalab' || $user->role === 'teknisi') && !empty($user->lab_name)) {
+        if (($user->isKalab() || $user->role === 'teknisi') && !empty($user->lab_name)) {
             $query->where('lab_name', $user->lab_name);
         }
 
         // Filter by lab
         if ($request->filled('lab')) {
-            if (($user->role === 'kalab' || $user->role === 'teknisi') && !empty($user->lab_name)) {
+            if (($user->isKalab() || $user->role === 'teknisi') && !empty($user->lab_name)) {
                 if ($request->lab === $user->lab_name) {
                     $query->where('lab_name', $request->lab);
                 }
@@ -87,7 +87,7 @@ class ScheduleController extends Controller
 
         // Get labs for filter dropdown
         $labsQuery = Lab::where('status', 'active')->orderBy('name');
-        if (($user->role === 'kalab' || $user->role === 'teknisi') && !empty($user->lab_name)) {
+        if (($user->isKalab() || $user->role === 'teknisi') && !empty($user->lab_name)) {
             $labsQuery->where('name', $user->lab_name);
         }
         $labs = $labsQuery->pluck('name', 'name');
@@ -115,7 +115,7 @@ class ScheduleController extends Controller
     {
         $user = Auth::user();
 
-        if (($user->role === 'kalab' || $user->role === 'teknisi') && !empty($user->lab_name)) {
+        if (($user->isKalab() || $user->role === 'teknisi') && !empty($user->lab_name)) {
             if ($booking->lab_name !== $user->lab_name) {
                 abort(403, 'Anda tidak memiliki akses ke booking laboratorium ini.');
             }
@@ -134,7 +134,7 @@ class ScheduleController extends Controller
     {
         $user = Auth::user();
 
-        if (($user->role === 'kalab' || $user->role === 'teknisi') && !empty($user->lab_name)) {
+        if (($user->isKalab() || $user->role === 'teknisi') && !empty($user->lab_name)) {
             if ($booking->lab_name !== $user->lab_name) {
                 abort(403, 'Anda tidak memiliki akses untuk mengupdate booking ini.');
             }
@@ -145,7 +145,7 @@ class ScheduleController extends Controller
         } else {
             $allowedStatuses = [
                 'pending', 'approved_dosen', 'approved_teknisi',
-                'approved_kalab', 'confirmed', 'rejected', 'cancelled'
+                'confirmed', 'rejected', 'cancelled'
             ];
         }
 
@@ -159,7 +159,7 @@ class ScheduleController extends Controller
 
         if (!empty($validated['admin_note'])) {
             $timestamp = now()->format('Y-m-d H:i');
-            $role = $user->role === 'admin' ? 'Admin' : ($user->role === 'kalab' ? 'Kalab' : ($user->role === 'teknisi' ? 'Teknisi' : 'Unknown'));
+            $role = $user->role === 'admin' ? 'Admin' : ($user->isKalab() ? 'Kalab' : ($user->role === 'teknisi' ? 'Teknisi' : 'Unknown'));
             $newNotes .= ($newNotes ? "\n" : "") . "[{$role} {$timestamp}: {$validated['admin_note']}]";
         }
 
@@ -176,10 +176,6 @@ class ScheduleController extends Controller
             $updateData['approved_by_teknisi'] = $user->id;
             $updateData['approved_at_teknisi'] = now();
         }
-        if ($validated['status'] === 'approved_kalab' && empty($booking->approved_at_kalab)) {
-            $updateData['approved_by_kalab'] = $user->id;
-            $updateData['approved_at_kalab'] = now();
-        }
         if ($validated['status'] === 'confirmed' && empty($booking->approved_at_kalab)) {
             $updateData['approved_by_kalab'] = $user->id;
             $updateData['approved_at_kalab'] = now();
@@ -188,7 +184,7 @@ class ScheduleController extends Controller
             $updateData['rejected_by'] = $user->id;
             $updateData['rejected_at'] = now();
             if ($validated['status'] === 'rejected' && empty($booking->rejection_reason)) {
-                $updateData['rejection_reason'] = $validated['admin_note'] ?? 'Ditolak oleh ' . ($user->role === 'kalab' ? 'Kalab' : ($user->role === 'teknisi' ? 'Teknisi' : 'Admin'));
+                $updateData['rejection_reason'] = $validated['admin_note'] ?? 'Ditolak oleh ' . ($user->isKalab() ? 'Kalab' : ($user->role === 'teknisi' ? 'Teknisi' : 'Admin'));
             }
         }
 
@@ -256,7 +252,7 @@ class ScheduleController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'kalab' && !empty($user->lab_name)) {
+        if ($user->isKalab() && !empty($user->lab_name)) {
             if ($booking->lab_name !== $user->lab_name) {
                 abort(403, 'Anda tidak memiliki akses untuk membatalkan booking ini.');
             }
@@ -270,7 +266,7 @@ class ScheduleController extends Controller
             return back()->with('error', '❌ Booking ini sudah dibatalkan/ditolak sebelumnya.');
         }
 
-        $reason = 'Dibatalkan oleh ' . ($user->role === 'kalab' ? 'Kalab' : ($user->role === 'admin' ? 'Admin' : 'Unknown'));
+        $reason = 'Dibatalkan oleh ' . ($user->isKalab() ? 'Kalab' : ($user->role === 'admin' ? 'Admin' : 'Unknown'));
 
         $booking->update([
             'status' => 'cancelled',
@@ -306,14 +302,14 @@ class ScheduleController extends Controller
             ->whereDate('booking_date', $date)
             ->where('status', 'confirmed');
 
-        if (($user->role === 'kalab' || $user->role === 'teknisi') && !empty($user->lab_name)) {
+        if (($user->isKalab() || $user->role === 'teknisi') && !empty($user->lab_name)) {
             $bookingsQuery->where('lab_name', $user->lab_name);
         }
 
         $bookings = $bookingsQuery->orderBy('start_time')->get();
 
         $labsQuery = Lab::where('status', 'active')->orderBy('name');
-        if (($user->role === 'kalab' || $user->role === 'teknisi') && !empty($user->lab_name)) {
+        if (($user->isKalab() || $user->role === 'teknisi') && !empty($user->lab_name)) {
             $labsQuery->where('name', $user->lab_name);
         }
         $labs = $labsQuery->get();
@@ -338,7 +334,7 @@ class ScheduleController extends Controller
             return response()->json(['error' => 'Invalid date format'], 400);
         }
 
-        if (($user->role === 'kalab' || $user->role === 'teknisi') && !empty($user->lab_name)) {
+        if (($user->isKalab() || $user->role === 'teknisi') && !empty($user->lab_name)) {
             if ($labName !== $user->lab_name) {
                 return response()->json(['error' => 'Unauthorized lab access'], 403);
             }
@@ -410,7 +406,7 @@ class ScheduleController extends Controller
         $user = Auth::user();
         $query = Booking::query();
 
-        if (($user->role === 'kalab' || $user->role === 'teknisi') && !empty($user->lab_name)) {
+        if (($user->isKalab() || $user->role === 'teknisi') && !empty($user->lab_name)) {
             $query->where('lab_name', $user->lab_name);
         }
 

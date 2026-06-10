@@ -23,7 +23,7 @@ class LabManagementController extends Controller
         $query = Lab::query();
 
         // ✅ Scope data untuk Kalab: hanya lab yang ditugaskan
-        if ($user->role === 'kalab' && !empty($user->lab_name)) {
+        if ($user->isKalab() && !empty($user->lab_name)) {
             $query->where('name', $user->lab_name);
         }
 
@@ -107,7 +107,7 @@ class LabManagementController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'kalab' && !empty($user->lab_name) && $lab->name !== $user->lab_name) {
+        if ($user->isKalab() && !empty($user->lab_name) && $lab->name !== $user->lab_name) {
             abort(403, 'Anda tidak memiliki akses ke laboratorium ini.');
         }
 
@@ -144,7 +144,7 @@ class LabManagementController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'kalab' && !empty($user->lab_name) && $lab->name !== $user->lab_name) {
+        if ($user->isKalab() && !empty($user->lab_name) && $lab->name !== $user->lab_name) {
             abort(403, 'Anda tidak memiliki akses untuk mengedit laboratorium ini.');
         }
 
@@ -158,11 +158,11 @@ class LabManagementController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'kalab' && !empty($user->lab_name) && $lab->name !== $user->lab_name) {
+        if ($user->isKalab() && !empty($user->lab_name) && $lab->name !== $user->lab_name) {
             abort(403, 'Anda tidak memiliki akses untuk mengupdate laboratorium ini.');
         }
 
-        if ($user->role === 'kalab') {
+        if ($user->isKalab()) {
             $validated = $request->validate([
                 'description' => ['nullable', 'string', 'max:1000'],
                 'location' => ['nullable', 'string', 'max:255'],
@@ -235,7 +235,7 @@ class LabManagementController extends Controller
         $user = Auth::user();
         $query = Lab::where('status', 'active');
 
-        if ($user->role === 'kalab' && !empty($user->lab_name)) {
+        if ($user->isKalab() && !empty($user->lab_name)) {
             $query->where('name', $user->lab_name);
         }
 
@@ -255,7 +255,7 @@ class LabManagementController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'kalab' && !empty($user->lab_name) && $lab->name !== $user->lab_name) {
+        if ($user->isKalab() && !empty($user->lab_name) && $lab->name !== $user->lab_name) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
